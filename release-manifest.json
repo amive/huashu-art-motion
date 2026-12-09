@@ -51,6 +51,8 @@
     "examples/blendy/fonts/poppins-600.woff2": "f4e80d9dfd374d02989b87a27b5ed4cb78fbb177c27f1478e9a8b0afb7513149",
     "examples/blendy/fonts/poppins-700.woff2": "9338e65fc077355c7a87ae0d64cc101e23b9bf8ad78ae65f0f319c857311b526",
     "examples/blendy/index.html": "10ee46cce0b796f24347a85ae280e62d3abd188e2058e982c7717898c2a423c0",
+    "examples/blendy/screenshots/berry-1440x900.png": "930264bc5e916c7be0660932dbc3e82503edd4798b9a9faf30d3bbde9ddafcf1",
+    "examples/blendy/screenshots/berry-to-kiwi-wipe.png": "c72bc756c0e408465d0d9d3cdce4e3d7c3018bca7c7c2fc0146944e642ab09e7",
     "references/01-拆解.md": "83dd492d5b1f616a6e45302b630a7fbcaa65a16120a8df443185df2ee615cb32",
     "references/02-机制.md": "8b5a7c248bd5d816d2408a4f79fc6dbe866e8f03104c7a71b9d2fa2c8a696cdc",
     "references/03-一帧先行四条路线.md": "cfc167ff5c13ed29f03fa967be4e775494e2f2d0a1879dfb8473cf2ea432c2d7",
