@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en" class="intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blendy — Real fruit smoothies</title>
+<link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://images.higgs.ai">
+<style>
+/* ---------- fonts (latin subsets, self-hosted) ---------- */
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/poppins-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/poppins-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo2-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- base ---------- */
+:root{
+  --u:1px;            /* design unit, set by script */
+  --fy:0px;           /* frame nudge (mobile) */
+  --n:clamp(0.5px, min(calc(100vw / 1440), calc(100vh / 900)), 1.3px);
+  --ease-ui:cubic-bezier(0.65, 0, 0.35, 1);
+  --ui-shadow:0 1px 6px rgba(90,70,40,0.18);
+}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:#C2B0DC;color:#FFFFFF;
+  font-family:Poppins, system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  touch-action:pan-y;
+}
+*{box-sizing:border-box}
+
+/* ---------- stage & slides ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;z-index:0}
+.slide.is-current{visibility:visible;z-index:2}
+.frame{
+  position:absolute;
+  width:calc(var(--u) * 1440);height:calc(var(--u) * 900);
+  left:calc(50% - var(--u) * 720);
+  top:calc(50% - var(--u) * 450 + var(--fy));
+}
+.layer{position:absolute;inset:0}
+
+/* word */
+.word-text{
+  position:absolute;left:0;width:100%;
+  margin:0;font-weight:700;line-height:1;white-space:nowrap;
+  text-align:center;color:#FFFFFF;
+}
+
+/* floor shadows */
+.shadow-blob{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(60,40,80,0.22), rgba(60,40,80,0));
+  filter:blur(calc(var(--u) * 4));
+}
+
+/* sheet crops */
+.crop{position:absolute;background-repeat:no-repeat}
+.piece{position:absolute}
+.piece-inner{
+  position:absolute;inset:0;background-repeat:no-repeat;
+  transform:rotate(var(--r));
+  animation:bob var(--dur) ease-in-out var(--delay) infinite alternate;
+  will-change:transform;
+}
+.layer-corner .piece{filter:blur(calc(var(--u) * 9))}
+@keyframes bob{
+  from{transform:translateY(calc(var(--u) * -7)) rotate(calc(var(--r) - 3deg))}
+  to  {transform:translateY(calc(var(--u) *  7)) rotate(calc(var(--r) + 3deg))}
+}
+
+/* ---------- fixed UI ---------- */
+.ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+:where(.ui) :is(a,button){
+  pointer-events:auto;background:none;border:0;margin:0;color:#FFFFFF;
+  font:inherit;text-decoration:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+:where(.ui) :is(a,button,.sep){text-shadow:var(--ui-shadow)}
+:where(.ui) :is(a,button):focus-visible{outline:2px solid rgba(255,255,255,0.85);outline-offset:3px;border-radius:4px}
+
+.header{
+  position:absolute;left:calc(var(--n) * 50);right:calc(var(--n) * 50);
+  top:calc(var(--n) * 26);height:calc(var(--n) * 50);
+  display:flex;align-items:center;
+}
+.logo{
+  font-family:'Baloo 2', Poppins, system-ui, sans-serif;font-weight:800;
+  font-size:calc(var(--n) * 51);letter-spacing:-0.02em;line-height:1;padding:0;
+}
+.tabs{
+  position:absolute;left:50%;transform:translateX(-50%);
+  display:flex;gap:calc(var(--n) * 88);
+}
+.tab{
+  font-weight:500;font-size:calc(var(--n) * 21);
+  padding:calc(var(--n) * 6) 0;
+}
+.underline{
+  position:absolute;left:0;top:calc(100% + var(--n) * 2);
+  height:2px;border-radius:2px;background:#FFFFFF;width:0;
+  box-shadow:var(--ui-shadow);
+  transition:transform 0.6s var(--ease-ui), width 0.6s var(--ease-ui);
+}
+.account{
+  margin-left:auto;display:flex;align-items:center;gap:calc(var(--n) * 22);
+  font-weight:500;font-size:calc(var(--n) * 21);
+}
+.account a{padding:0}
+.sep{opacity:0.9}
+
+.shop{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--n) * 36);
+  font-weight:600;font-size:calc(var(--n) * 21);letter-spacing:0.2em;
+  padding:calc(var(--n) * 10) calc(var(--n) * 16);white-space:nowrap;
+}
+.arrow{
+  position:absolute;bottom:calc(var(--n) * 30);
+  width:calc(var(--n) * 52);height:calc(var(--n) * 52);padding:0;
+  display:grid;place-items:center;
+}
+.arrow svg{width:calc(var(--n) * 28);height:calc(var(--n) * 28);overflow:visible;filter:drop-shadow(0 1px 6px rgba(90,70,40,0.18))}
+.arrow path{fill:none;stroke:#FFFFFF;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arrow.prev{left:calc(var(--n) * 36)}
+.arrow.next{right:calc(var(--n) * 36)}
+
+/* ---------- mobile / portrait (class set by script) ---------- */
+.is-mobile{--n:1px}
+.is-mobile .header{left:20px;right:20px;top:16px;height:40px}
+.is-mobile .logo{font-size:34px}
+.is-mobile .account{font-size:15px;gap:10px}
+.is-mobile .tabs{top:36px;gap:22px}          /* 16px header offset + 36px = 52px from the top */
+.is-mobile .tab{font-size:15px}
+.is-mobile .shop{font-size:15px;bottom:22px}
+.is-mobile .arrow{width:48px;height:48px;bottom:12px}
+.is-mobile .arrow svg{width:24px;height:24px}
+.is-mobile .arrow.prev{left:8px}
+.is-mobile .arrow.next{right:8px}
+
+/* ---------- opening (hidden state) ---------- */
+.intro .frame{visibility:hidden}
+.intro .rise{opacity:0;translate:0 14px}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  .piece-inner{animation:none;transform:rotate(var(--r))}
+  .underline{transition:none}
+}
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage" aria-roledescription="carousel" aria-label="Blendy flavours"></main>
+
+<div class="ui">
+  <header class="header">
+    <a class="logo rise" href="#" aria-label="Blendy home">Blendy</a>
+    <nav class="tabs rise" id="tabs" aria-label="Flavours">
+      <button class="tab" type="button">Berry</button>
+      <button class="tab" type="button">Kiwi</button>
+      <button class="tab" type="button">Banana</button>
+      <button class="tab" type="button">Strawberry</button>
+      <span class="underline" id="underline" aria-hidden="true"></span>
+    </nav>
+    <div class="account rise">
+      <a href="#">Cart</a><span class="sep" aria-hidden="true">|</span><a href="#">Register</a>
+    </div>
+  </header>
+
+  <button class="arrow prev rise" id="prev" type="button" aria-label="Previous flavour">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M24 14H4 M12 6l-8 8 8 8"/></svg>
+  </button>
+  <a class="shop rise" href="#">SHOP NOW</a>
+  <button class="arrow next rise" id="next" type="button" aria-label="Next flavour">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
+  </button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================================================================
+     1. Data
+     ================================================================ */
+  var PROXY = 'https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=';
+  var CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+  var SHEET = 2048;
+
+  // item boxes [x, y, w, h] in sheet px; item 0 is the bottle with leaves
+  var FLAVOURS = [
+    {
+      name: 'Berry', color: '#C2B0DC',
+      file: 'hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png',
+      items: [[233, 60, 598, 917], [1209, 272, 569, 573], [265, 1230, 579, 572], [1192, 1192, 626, 641]],
+      bottle: [518, 138, 372],
+      // [item, x, y, w, rotation, mirror, layer]
+      pieces: [
+        [2, 383, 178, 104, 0, 0, 'fruit'],
+        [3, 960, 232, 118, 0, 0, 'fruit'],
+        [1, 295, 478, 129, -8, 0, 'fruit'],
+        [1, 1247, 455, 123, 15, 0, 'fruit'],
+        [2, 968, 590, 110, 30, 0, 'fruit'],
+        [1, -15, 590, 255, 0, 0, 'corner'],
+        [3, 1282, 40, 200, 0, 0, 'corner']
+      ]
+    },
+    {
+      name: 'Kiwi', color: '#B4D58A',
+      file: 'hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png',
+      items: [[217, 90, 610, 874], [1204, 257, 619, 601], [250, 1197, 619, 522], [1200, 1186, 633, 650]],
+      bottle: [504, 135, 403],
+      pieces: [
+        [2, 376, 170, 144, -150, 1, 'fruit'],
+        [3, 960, 228, 152, 0, 0, 'fruit'],
+        [1, 303, 460, 168, 0, 0, 'fruit'],
+        [2, 1187, 462, 148, -25, 0, 'fruit'],
+        [2, 946, 606, 150, 10, 1, 'fruit'],
+        [1, -10, 575, 260, 0, 0, 'corner'],
+        [3, 1285, 30, 200, 0, 0, 'corner']
+      ]
+    },
+    {
+      name: 'Banana', color: '#F3DA8A',
+      file: 'hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png',
+      items: [[194, 76, 579, 873], [1205, 228, 596, 597], [230, 1181, 624, 648], [1193, 1182, 646, 659]],
+      bottle: [512, 135, 383],
+      pieces: [
+        [1, 387, 147, 123, 0, 0, 'fruit'],
+        [2, 970, 223, 136, -10, 1, 'fruit'],
+        [3, 298, 483, 132, 15, 0, 'fruit'],
+        [2, 1245, 462, 150, 20, 0, 'fruit'],
+        [3, 950, 582, 130, -12, 0, 'fruit'],
+        [3, 0, 585, 235, 0, 0, 'corner'],
+        [1, 1280, 30, 190, 0, 0, 'corner']
+      ]
+    },
+    {
+      name: 'Strawberry', color: '#F2AFC0',
+      file: 'hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png',
+      items: [[226, 88, 594, 887], [1190, 216, 561, 653], [257, 1168, 604, 662], [1240, 1169, 632, 686]],
+      bottle: [512, 135, 386],
+      pieces: [
+        [1, 372, 142, 128, 0, 0, 'fruit'],
+        [2, 955, 225, 117, 20, 0, 'fruit'],
+        [3, 290, 455, 140, -10, 0, 'fruit'],
+        [3, 1250, 432, 135, 15, 0, 'fruit'],
+        [2, 962, 558, 146, -15, 0, 'fruit'],
+        [1, -10, 555, 245, 0, 0, 'corner'],
+        [1, 1285, 35, 200, 20, 0, 'corner']
+      ]
+    }
+  ];
+
+  // [cx, cy, w, h]
+  var SHADOWS = [[345, 650, 170, 24], [720, 708, 320, 30], [1318, 638, 160, 22], [1045, 760, 150, 22]];
+
+  var LAYERS = ['word', 'shadow', 'bottle', 'fruit', 'corner'];
+  var PARALLAX = { word: 0.40, shadow: 0.30, bottle: 0.15, fruit: 0.55, corner: 0.75 };
+
+  // measured coverage curve t -> c
+  var COVER_T = [0, 0.031, 0.134, 0.206, 0.278, 0.34, 0.412, 0.485, 0.546, 0.583, 0.62, 0.69, 0.79, 0.85, 0.93, 1];
+  var COVER_C = [0, 0.006, 0.012, 0.023, 0.047, 0.07, 0.105, 0.158, 0.246, 0.55, 0.825, 0.9, 0.94, 0.956, 0.975, 1];
+
+  var DURATION = 970;
+  var DRIFT = 0.14;
+  var AUTOPLAY_MS = 2600;
+  var IDLE_MS = 6000;
+  var REVEAL_EASE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ================================================================
+     2. Helpers
+     ================================================================ */
+  var root = document.documentElement;
+  function U(n) { return 'calc(var(--u) * ' + n + ')'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function smoothstep(k) { return k * k * (3 - 2 * k); }
+  function easeOutQuad(k) { return 1 - (1 - k) * (1 - k); }
+  function cover(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    for (var i = 1; i < COVER_T.length; i++) {
+      if (t <= COVER_T[i]) {
+        var k = (t - COVER_T[i - 1]) / (COVER_T[i] - COVER_T[i - 1]);
+        return COVER_C[i - 1] + (COVER_C[i] - COVER_C[i - 1]) * smoothstep(k);
+      }
+    }
+    return 1;
+  }
+  function el(tag, cls, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  // Apply a sheet crop of item box b at target design width W to element e
+  function applyCrop(e, url, b, W) {
+    var s = W / b[2];
+    e.style.width = U(W);
+    e.style.height = U(b[3] * s);
+    e.style.backgroundImage = 'url("' + url + '")';
+    e.style.backgroundSize = U(SHEET * s) + ' ' + U(SHEET * s);
+    e.style.backgroundPosition = U(-b[0] * s) + ' ' + U(-b[1] * s);
+    e.style.backgroundRepeat = 'no-repeat';
+  }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* ================================================================
+     3. Build DOM
+     ================================================================ */
+  var stage = document.getElementById('stage');
+  var slides = FLAVOURS.map(function (f, i) {
+    var url = PROXY + encodeURIComponent(CDN + f.file);
+    var sec = el('section', 'slide', stage);
+    sec.style.backgroundColor = f.color;
+    sec.setAttribute('aria-roledescription', 'slide');
+    sec.setAttribute('aria-label', f.name + ' smoothie');
+    var frame = el('div', 'frame', sec);
+    var layers = {};
+    LAYERS.forEach(function (name) { layers[name] = el('div', 'layer layer-' + name, frame); });
+
+    // word
+    var word = el('h2', 'word-text', layers.word);
+    word.textContent = f.name;
+
+    // floor shadows
+    SHADOWS.forEach(function (sd) {
+      var b = el('div', 'shadow-blob', layers.shadow);
+      b.style.left = U(sd[0] - sd[2] / 2);
+      b.style.top = U(sd[1] - sd[3] / 2);
+      b.style.width = U(sd[2]);
+      b.style.height = U(sd[3]);
+    });
+
+    // bottle
+    var bottle = el('div', 'crop bottle', layers.bottle);
+    bottle.setAttribute('role', 'img');
+    bottle.setAttribute('aria-label', f.name + ' smoothie bottle');
+    bottle.style.left = U(f.bottle[0]);
+    bottle.style.top = U(f.bottle[1]);
+    applyCrop(bottle, url, f.items[0], f.bottle[2]);
+
+    // fruit pieces
+    f.pieces.forEach(function (p) {
+      var outer = el('div', 'piece', layers[p[6]]);
+      outer.style.left = U(p[1]);
+      outer.style.top = U(p[2]);
+      if (p[5]) outer.style.transform = 'scaleX(-1)';
+      var inner = el('div', 'piece-inner', outer);
+      applyCrop(inner, url, f.items[p[0]], p[3]);
+      // outer takes the box size, inner fills it
+      outer.style.width = inner.style.width;
+      outer.style.height = inner.style.height;
+      inner.style.width = inner.style.height = '';
+      inner.style.setProperty('--r', p[4] + 'deg');
+      inner.style.setProperty('--dur', rand(3.2, 5.0).toFixed(2) + 's');
+      inner.style.setProperty('--delay', (-rand(0, 4)).toFixed(2) + 's');
+    });
+
+    return { el: sec, frame: frame, layers: layers, word: word, name: f.name };
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var underline = document.getElementById('underline');
+
+  /* ================================================================
+     4. Layout (scale, word sizing)
+     ================================================================ */
+  var u = 1, isMobile = false, vw = 0, vh = 0;
+  var measureCtx = document.createElement('canvas').getContext('2d');
+
+  function inkPer100(text) {
+    measureCtx.font = '700 100px Poppins';
+    var m = measureCtx.measureText(text);
+    return (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width);
+  }
+  // ink width at font size F with letter-spacing ls (em)
+  function inkAt(text, F, ls) {
+    return inkPer100(text) / 100 * F + (text.length - 1) * ls * F;
+  }
+
+  function layoutWords() {
+    var target = isMobile ? Math.min(1440, vw / u) * 0.92 : 1400;
+    slides.forEach(function (s) {
+      var text = s.name;
+      var long = inkAt(text, 445, 0.005) > 1330;
+      var ls = long ? -0.035 : 0.005;
+      var perPx = inkAt(text, 1, ls);
+      var F = Math.min(445, target / perPx);
+      if (!long && !isMobile) F = 445;
+      var baseline = 403.5 + 0.698 * F / 2;
+      var top = baseline - 0.85 * F;
+      var w = s.word.style;
+      w.fontSize = U(F);
+      w.top = U(top);
+      w.letterSpacing = ls + 'em';
+      w.textIndent = ls + 'em'; // balances the trailing letter-spacing so the ink stays centred
+      s.fontSize = F;
+    });
+  }
+
+  function layout() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    isMobile = vw <= 820 || vh > vw;
+    root.classList.toggle('is-mobile', isMobile);
+    if (isMobile) {
+      u = Math.min(vw / 640, (vh - 200) / 620);
+      root.style.setProperty('--fy', '8px');
+    } else {
+      u = Math.min(vw / 1440, vh / 900);
+      root.style.setProperty('--fy', '0px');
+    }
+    u = Math.max(u, 0.05);
+    root.style.setProperty('--u', u + 'px');
+    layoutWords();
+    placeUnderline();
+  }
+
+  function frameWidth() { return 1440 * u; }
+
+  /* ================================================================
+     5. Nav underline
+     ================================================================ */
+  var current = 0;
+  function placeUnderline(idx) {
+    if (idx === undefined) idx = current;
+    var t = tabs[idx];
+    underline.style.width = t.offsetWidth + 'px';
+    underline.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+    tabs.forEach(function (b, i) {
+      if (i === idx) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+  }
+
+  /* ================================================================
+     6. Transitions
+     ================================================================ */
+  var animating = false;
+  var introAnims = [];
+
+  function setLayersX(s, fn) {
+    LAYERS.forEach(function (name) {
+      var x = fn(name);
+      s.layers[name].style.transform = x ? 'translate3d(' + x.toFixed(2) + 'px,0,0)' : '';
+    });
+  }
+  function clearSlide(s) {
+    s.el.style.clipPath = '';
+    s.el.style.webkitClipPath = '';
+    s.el.style.zIndex = '';
+    setLayersX(s, function () { return 0; });
+    LAYERS.forEach(function (n) { s.layers[n].style.willChange = ''; });
+  }
+  function showOnly(idx) {
+    slides.forEach(function (s, i) {
+      clearSlide(s);
+      s.el.classList.toggle('is-current', i === idx);
+      s.el.setAttribute('aria-hidden', i === idx ? 'false' : 'true');
+    });
+  }
+  function cancelIntroSlides() {
+    introAnims.forEach(function (a) { if (a._slide) a.cancel(); });
+  }
+
+  function go(target, dir) {
+    if (animating || target === current) return;
+    var A = slides[current], B = slides[target];
+    placeUnderline(target);
+    cancelIntroSlides();
+
+    if (reduceMQ.matches) {
+      current = target;
+      showOnly(current);
+      return;
+    }
+
+    animating = true;
+    B.el.style.zIndex = '1';
+    B.el.style.visibility = 'visible';
+    A.el.style.zIndex = '2';
+    LAYERS.forEach(function (n) {
+      A.layers[n].style.willChange = 'transform';
+      B.layers[n].style.willChange = 'transform';
+    });
+
+    var start = null;
+    function frame(now) {
+      if (start === null) start = now;
+      var t = (now - start) / DURATION;
+      var c = cover(t);
+      var fw = frameWidth();
+
+      var inset = (c * 100).toFixed(3) + '%';
+      var clip = dir > 0 ? 'inset(0 ' + inset + ' 0 0)' : 'inset(0 0 0 ' + inset + ')';
+      A.el.style.clipPath = clip;
+      A.el.style.webkitClipPath = clip;
+      setLayersX(A, function () { return -dir * c * DRIFT * fw; });
+
+      var k = easeOutQuad(clamp01((t - 0.5) / 0.42));
+      setLayersX(B, function (name) { return dir * (1 - k) * PARALLAX[name] * fw; });
+
+      if (t < 1 || k < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        current = target;
+        B.el.style.visibility = '';
+        showOnly(current);
+        animating = false;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function next() { go((current + 1) % slides.length, 1); }
+  function prev() { go((current - 1 + slides.length) % slides.length, -1); }
+
+  /* ================================================================
+     7. Controls
+     ================================================================ */
+  var lastInteract = -Infinity;
+  function touch() { lastInteract = performance.now(); }
+
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      touch();
+      if (i === current) return;
+      go(i, i > current ? 1 : -1);
+    });
+  });
+  document.getElementById('next').addEventListener('click', function () { touch(); next(); });
+  document.getElementById('prev').addEventListener('click', function () { touch(); prev(); });
+  document.querySelectorAll('.ui a').forEach(function (a) {
+    a.addEventListener('click', function (e) { if (a.getAttribute('href') === '#') e.preventDefault(); touch(); });
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { touch(); next(); }
+    else if (e.key === 'ArrowLeft') { touch(); prev(); }
+  });
+
+  var down = null;
+  stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+  window.addEventListener('pointerup', function (e) {
+    if (!down) return;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      touch();
+      if (dx < 0) next(); else prev();
+    }
+  });
+  window.addEventListener('pointercancel', function () { down = null; });
+
+  setInterval(function () {
+    if (document.hidden) return;
+    if (performance.now() - lastInteract < IDLE_MS) return;
+    next();
+  }, AUTOPLAY_MS);
+
+  /* ================================================================
+     8. Opening sequence
+     ================================================================ */
+  var revealed = false;
+  function endIntro() {
+    root.classList.remove('intro');
+  }
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    layout();
+    if (reduceMQ.matches) { endIntro(); return; }
+
+    var fw = frameWidth();
+    var s = slides[current];
+    LAYERS.forEach(function (name) {
+      var a = s.layers[name].animate(
+        [{ transform: 'translate3d(' + (PARALLAX[name] * fw) + 'px,0,0)' }, { transform: 'translate3d(0,0,0)' }],
+        { duration: 900, easing: REVEAL_EASE, fill: 'backwards' }
+      );
+      a._slide = true;
+      introAnims.push(a);
+    });
+
+    var ui = [
+      ['.logo', 250], ['.tabs', 330], ['.account', 410],
+      ['.arrow.prev', 490], ['.shop', 570], ['.arrow.next', 650]
+    ];
+    ui.forEach(function (d) {
+      var node = document.querySelector(d[0]);
+      var a = node.animate(
+        [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+        { delay: d[1], duration: 1000, easing: REVEAL_EASE, fill: 'backwards' }
+      );
+      introAnims.push(a);
+    });
+    endIntro();
+  }
+
+  // failsafe: whatever happens with fonts, finish the reveal after 3 s
+  setTimeout(function () {
+    if (!revealed) reveal();
+    introAnims.forEach(function (a) { try { a.finish(); } catch (e) {} });
+    endIntro();
+  }, 3000);
+
+  /* ================================================================
+     9. Boot
+     ================================================================ */
+  showOnly(current);
+  layout();
+  window.addEventListener('resize', layout);
+  reduceMQ.addEventListener && reduceMQ.addEventListener('change', layout);
+
+  var fontLoads = document.fonts
+    ? Promise.all([
+        document.fonts.load('700 100px Poppins', 'BerryKiwiBananaStrawberry'),
+        document.fonts.load('500 21px Poppins'),
+        document.fonts.load('600 21px Poppins'),
+        document.fonts.load('800 51px "Baloo 2"', 'Blendy')
+      ]).then(function () { return document.fonts.ready; })
+    : Promise.resolve();
+  fontLoads.then(reveal, reveal);
+})();
+</script>
+</body>
+</html>
